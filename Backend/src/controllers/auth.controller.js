@@ -4,8 +4,14 @@ const {
   validateSignUpData,
 } = require("../utils/validators.js");
 
+const isDbError = (err) =>
+  err?.name === "MongooseError" ||
+  err?.name === "MongoNetworkError" ||
+  err?.name === "MongoServerSelectionError" ||
+  err?.message?.includes("buffering timed out");
+
 // Signup user
-const signup = async (req, res) => {
+const signup = async (req, res, next) => {
   try {
     // 1. Data level validation
     const validation = validateSignUpData(req);
@@ -44,6 +50,7 @@ const signup = async (req, res) => {
       message: "User registered successfully",
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("Signup error:", err);
 
     return res.status(500).json({
@@ -54,7 +61,7 @@ const signup = async (req, res) => {
 };
 
 // Login user
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   try {
     // 1. Data level validation
     const validation = validateLoginData(req);
@@ -92,9 +99,11 @@ const login = async (req, res) => {
     const token = await user.getJWT();
 
     // 5. Store JWT in HTTP-only cookie
+    const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: isHttps ? "none" : "lax",
+      secure: isHttps,
       expires: new Date(Date.now() + 8 * 60 * 60 * 1000),
     });
 
@@ -114,6 +123,7 @@ const login = async (req, res) => {
       },
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("Login error:", err);
 
     return res.status(500).json({
@@ -127,9 +137,11 @@ const login = async (req, res) => {
 const logout = async (req, res) => {
   try {
     // Clear JWT cookie
+    const isHttps = req.secure || req.headers["x-forwarded-proto"] === "https";
     res.cookie("token", null, {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: isHttps ? "none" : "lax",
+      secure: isHttps,
       expires: new Date(0),
     });
 

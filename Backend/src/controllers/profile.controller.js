@@ -32,7 +32,7 @@ const getProfile = async (req, res) => {
 };
 
 // Edit logged-in user's profile
-const editProfile = async (req, res) => {
+const editProfile = async (req, res, next) => {
   try {
     // Validate editable fields
     const validation = validateEditUserData(req);
@@ -59,6 +59,14 @@ const editProfile = async (req, res) => {
       user: getUserData(user),
     });
   } catch (err) {
+    if (
+      err?.name === "MongooseError" ||
+      err?.name === "MongoNetworkError" ||
+      err?.name === "MongoServerSelectionError" ||
+      err?.message?.includes("buffering timed out")
+    ) {
+      return next(err);
+    }
     console.error("Profile Edit Error:", err);
 
     return res.status(500).json({

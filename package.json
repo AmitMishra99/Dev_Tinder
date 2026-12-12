@@ -1,0 +1,16 @@
+{
+  "name": "dev-tinder",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "Backend",
+    "Frontend"
+  ],
+  "scripts": {
+    "build:frontend": "npm --prefix Frontend run build",
+    "build": "npm --prefix Frontend run build",
+    "dev": "npm --prefix Frontend run build && node Backend/src/index.js",
+    "start": "node Backend/src/index.js",
+    "lint": "npm --prefix Frontend run lint"
+  }
+}
