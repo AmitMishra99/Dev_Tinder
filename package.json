@@ -9,8 +9,8 @@
   "scripts": {
     "build:frontend": "npm --prefix Frontend run build",
     "build": "npm --prefix Frontend run build",
-    "dev": "npm --prefix Frontend run build && node Backend/src/index.js",
-    "start": "node Backend/src/index.js",
+    "dev": "node Backend/src/index.js",
+    "start": "NODE_ENV=production node Backend/src/index.js",
     "lint": "npm --prefix Frontend run lint"
   }
 }
