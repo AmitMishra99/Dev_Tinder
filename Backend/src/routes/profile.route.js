@@ -1,4 +1,5 @@
 const express = require("express");
+const upload = require("../middlewares/multer.auth.js");
 
 const profileRouter = express.Router();
 
@@ -8,6 +9,6 @@ const {
 } = require("../controllers/profile.controller.js");
 
 profileRouter.get("/", getProfile);
-profileRouter.patch("/edit", editProfile);
+profileRouter.patch("/edit", upload.single("image"), editProfile);
 
 module.exports = profileRouter;

@@ -1,5 +1,6 @@
 const User = require("../models/user.model.js");
 const { validateEditUserData } = require("../utils/validators.js");
+const uploadOnCloudinary = require("../utils/cloudinary");
 
 // Return only required user data
 const getUserData = (user) => ({
@@ -34,7 +35,6 @@ const getProfile = async (req, res) => {
 // Edit logged-in user's profile
 const editProfile = async (req, res) => {
   try {
-    // Validate editable fields
     const validation = validateEditUserData(req);
 
     if (!validation.isValid) {
@@ -46,10 +46,22 @@ const editProfile = async (req, res) => {
 
     const user = req.user;
 
-    // Update only fields sent in the request
     Object.keys(req.body).forEach((key) => {
       user[key] = req.body[key];
     });
+
+    if (req.file) {
+      const imageUrl = await uploadOnCloudinary(req.file.path);
+
+      if (!imageUrl) {
+        return res.status(500).json({
+          success: false,
+          error: "Image upload failed",
+        });
+      }
+
+      user.photoUrl = imageUrl;
+    }
 
     await user.save();
 
