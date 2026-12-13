@@ -1,8 +1,14 @@
 const ConnectionReq = require("../models/connectionReq.model.js");
 const User = require("../models/user.model.js");
 
+const isDbError = (err) =>
+  err?.name === "MongooseError" ||
+  err?.name === "MongoNetworkError" ||
+  err?.name === "MongoServerSelectionError" ||
+  err?.message?.includes("buffering timed out");
+
 // Send connection request
-const sendConnectionRequest = async (req, res) => {
+const sendConnectionRequest = async (req, res, next) => {
   try {
     const senderID = req.user._id;
     const { status, receiverID } = req.params;
@@ -66,6 +72,7 @@ const sendConnectionRequest = async (req, res) => {
       connectionReq,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("Send Request Error:", err);
 
     return res.status(500).json({
@@ -76,7 +83,7 @@ const sendConnectionRequest = async (req, res) => {
 };
 
 // Review connection request
-const reviewConnectionRequest = async (req, res) => {
+const reviewConnectionRequest = async (req, res, next) => {
   try {
     const loggedInUser = req.user;
     const { status, requestID } = req.params;
@@ -116,6 +123,7 @@ const reviewConnectionRequest = async (req, res) => {
       data,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("Review Request Error:", err);
 
     return res.status(500).json({

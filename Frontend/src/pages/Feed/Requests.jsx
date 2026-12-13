@@ -9,18 +9,6 @@ const Requests = () => {
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchRequests = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/users/requests");
-      setRequests(res.data.data);
-    } catch (err) {
-      console.error("Error fetching requests:", err);
-      toast.error("Failed to fetch requests");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const reviewRequest = async (status, _id) => {
     try {
@@ -34,6 +22,18 @@ const Requests = () => {
   };
 
   useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const res = await api.get("/users/requests");
+        setRequests(res.data.data);
+      } catch (err) {
+        console.error("Error fetching requests:", err);
+        toast.error("Failed to fetch requests");
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchRequests();
   }, []);
 

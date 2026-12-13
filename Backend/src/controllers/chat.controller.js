@@ -2,7 +2,13 @@ const Conversation = require("../models/conversation.model.js");
 const Message = require("../models/message.model.js");
 const User = require("../models/user.model.js");
 
-const getChatUser = async (req, res) => {
+const isDbError = (err) =>
+  err?.name === "MongooseError" ||
+  err?.name === "MongoNetworkError" ||
+  err?.name === "MongoServerSelectionError" ||
+  err?.message?.includes("buffering timed out");
+
+const getChatUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -22,6 +28,7 @@ const getChatUser = async (req, res) => {
       user,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     res.status(500).json({
       success: false,
       message: err.message,
@@ -29,7 +36,7 @@ const getChatUser = async (req, res) => {
   }
 };
 
-const getOrCreateConversation = async (req, res) => {
+const getOrCreateConversation = async (req, res, next) => {
   try {
     const userId = req.user._id;
     const { receiverId } = req.params;
@@ -49,6 +56,7 @@ const getOrCreateConversation = async (req, res) => {
       conversation,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     res.status(500).json({
       success: false,
       message: err.message,
@@ -56,7 +64,7 @@ const getOrCreateConversation = async (req, res) => {
   }
 };
 
-const sendMessage = async (req, res) => {
+const sendMessage = async (req, res, next) => {
   try {
     const senderId = req.user._id;
     const { conversationId } = req.params;
@@ -73,6 +81,7 @@ const sendMessage = async (req, res) => {
       message,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     res.status(500).json({
       success: false,
       message: err.message,
@@ -80,7 +89,7 @@ const sendMessage = async (req, res) => {
   }
 };
 
-const getMessages = async (req, res) => {
+const getMessages = async (req, res, next) => {
   try {
     const { conversationId } = req.params;
 
@@ -93,6 +102,7 @@ const getMessages = async (req, res) => {
       messages,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     res.status(500).json({
       success: false,
       message: err.message,

@@ -12,8 +12,14 @@ const USER_DATA = [
   "isOnline",
 ];
 
+const isDbError = (err) =>
+  err?.name === "MongooseError" ||
+  err?.name === "MongoNetworkError" ||
+  err?.name === "MongoServerSelectionError" ||
+  err?.message?.includes("buffering timed out");
+
 // Get all pending connection requests
-const getPendingRequests = async (req, res) => {
+const getPendingRequests = async (req, res, next) => {
   try {
     const loggedInUser = req.user;
 
@@ -27,6 +33,7 @@ const getPendingRequests = async (req, res) => {
       data: connectionRequests,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("User Request Error:", err);
 
     return res.status(500).json({
@@ -37,7 +44,7 @@ const getPendingRequests = async (req, res) => {
 };
 
 // Get all accepted connections
-const getConnections = async (req, res) => {
+const getConnections = async (req, res, next) => {
   try {
     const loggedInUser = req.user;
 
@@ -63,6 +70,7 @@ const getConnections = async (req, res) => {
       data,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("User Connection Error:", err);
 
     return res.status(500).json({
@@ -73,7 +81,7 @@ const getConnections = async (req, res) => {
 };
 
 // Get users for feed
-const getFeed = async (req, res) => {
+const getFeed = async (req, res, next) => {
   try {
     const loggedInUser = req.user;
 
@@ -108,6 +116,7 @@ const getFeed = async (req, res) => {
       data: users,
     });
   } catch (err) {
+    if (isDbError(err)) return next(err);
     console.error("User Feed Error:", err);
 
     return res.status(500).json({
