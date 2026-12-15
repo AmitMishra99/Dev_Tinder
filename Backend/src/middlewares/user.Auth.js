@@ -12,7 +12,10 @@ const userAuth = async (req, res, next) => {
       });
     }
 
-    const decodedObj = jwt.verify(token, process.env.JWT_SECRET);
+    const decodedObj = jwt.verify(
+      token,
+      process.env.JWT_SECRET || "dev_tinder_secret",
+    );
     const { _id } = decodedObj;
 
     const user = await User.findById(_id).select("-password");
@@ -27,6 +30,15 @@ const userAuth = async (req, res, next) => {
     req.user = user;
     next();
   } catch (err) {
+    if (
+      err.name === "MongooseError" ||
+      err.name === "MongoNetworkError" ||
+      err.name === "MongoServerSelectionError" ||
+      err.message?.includes("buffering timed out")
+    ) {
+      return next(err);
+    }
+
     console.error("Authentication middleware error:", err.message);
 
     return res.status(401).json({

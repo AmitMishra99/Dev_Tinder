@@ -5,7 +5,7 @@ const Message = require("../models/message.model.js");
 const initializeSocket = (server) => {
   const io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL,
+      origin: process.env.FRONTEND_URL || true,
       credentials: true,
     },
   });
@@ -22,7 +22,10 @@ const initializeSocket = (server) => {
         return next(new Error("Unauthorized"));
       }
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const decoded = jwt.verify(
+        token,
+        process.env.JWT_SECRET || "dev_tinder_secret",
+      );
 
       socket.userId = decoded._id;
 

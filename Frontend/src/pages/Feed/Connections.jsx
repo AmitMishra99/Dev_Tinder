@@ -16,25 +16,24 @@ const Connections = () => {
   const [loading, setLoading] = useState(true);
   const [requestCount, setRequestCount] = useState(0);
 
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const connRes = await api.get("/users/connections");
-      const reqRes = await api.get("/users/requests");
-
-      dispatch(addConnections(connRes.data.data));
-      setRequestCount(reqRes.data.data.length);
-    } catch (err) {
-      console.error("Error fetching data:", err);
-      toast.error("Failed to load connections");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const connRes = await api.get("/users/connections");
+        const reqRes = await api.get("/users/requests");
+
+        dispatch(addConnections(connRes.data.data));
+        setRequestCount(reqRes.data.data.length);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+        toast.error("Failed to load connections");
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchData();
-  }, []);
+  }, [dispatch]);
 
   if (loading) return <LoaderPage text="Loading connections..." />;
 

@@ -16,8 +16,12 @@
   "author": "Amit Mshra",
   "license": "ISC",
   "dependencies": {
+<<<<<<< HEAD
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.11.0",
+=======
+    "bcryptjs": "^2.4.3",
+>>>>>>> c1955a45aa2f16522958c1d936c237b024b1665b
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^17.2.3",

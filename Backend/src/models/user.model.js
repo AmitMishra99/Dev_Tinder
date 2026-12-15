@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 
 const { defaultPhotoURL } = require("../utils/constant");
 
@@ -108,9 +108,13 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.methods.getJWT = function () {
-  return jwt.sign({ _id: this._id }, process.env.JWT_SECRET, {
-    expiresIn: "8h",
-  });
+  return jwt.sign(
+    { _id: this._id },
+    process.env.JWT_SECRET || "dev_tinder_secret",
+    {
+      expiresIn: "8h",
+    },
+  );
 };
 
 userSchema.methods.passwordValid = async function (password) {
